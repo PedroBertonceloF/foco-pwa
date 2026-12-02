@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>Foco</title>
+
+<!-- PWA / iOS tela inicial -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e1117">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Foco">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+
+<style>
+  :root{
+    --bg:#0e1117; --bg2:#151a22; --card:#1a212c; --line:#262f3d;
+    --txt:#e8edf4; --muted:#8b97a8; --accent:#4ade9b; --accent2:#5b8cff;
+    --ig:#e1306c; --tk:#25f4ee; --yt:#ff4e45;
+    --radius:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:radial-gradient(130% 90% at 50% 0%, #182030 0%, var(--bg) 55%);
+    color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    padding:max(18px,env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));
+    max-width:520px;margin:0 auto;min-height:100%;
+    -webkit-user-select:none;user-select:none;
+  }
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:.2px}
+  .dot{width:11px;height:11px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
+  .streak{font-size:13px;color:var(--muted);background:var(--card);border:1px solid var(--line);
+    padding:6px 12px;border-radius:999px}
+  .streak b{color:var(--accent)}
+
+  .int_wrap{margin-bottom:22px}
+  .label{font-size:12px;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted);margin-bottom:8px}
+  #intention{width:100%;background:var(--card);border:1px solid var(--line);color:var(--txt);
+    border-radius:14px;padding:14px 16px;font-size:16px;outline:none;-webkit-user-select:text;user-select:text}
+  #intention::placeholder{color:#5a6678}
+  #intention:focus{border-color:var(--accent2)}
+
+  /* timer */
+  .timer{position:relative;width:260px;height:260px;margin:4px auto 10px;display:grid;place-items:center}
+  .timer svg{position:absolute;inset:0;transform:rotate(-90deg)}
+  .timer .time{font-size:56px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1px}
+  .timer .mode{position:absolute;top:70px;font-size:13px;color:var(--muted);letter-spacing:2px;text-transform:uppercase}
+  .timer .phase{position:absolute;bottom:68px;font-size:13px;color:var(--accent)}
+  .controls{display:flex;gap:12px;justify-content:center;margin:6px 0 26px}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:14px;font-size:16px;font-weight:600;
+    padding:14px 26px;transition:transform .08s ease,opacity .2s}
+  button:active{transform:scale(.96)}
+  .btn-main{background:var(--accent);color:#07140d;flex:1;max-width:200px}
+  .btn-ghost{background:var(--card);color:var(--txt);border:1px solid var(--line)}
+
+  .section-title{font-size:13px;color:var(--muted);margin:4px 2px 12px;letter-spacing:.3px}
+  .blocked{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+  .app{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);
+    border-radius:16px;padding:14px 16px}
+  .app .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;font-size:18px;flex-shrink:0}
+  .app .meta{flex:1;min-width:0}
+  .app .name{font-weight:600;font-size:16px}
+  .app .sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .app .status{font-size:12px;font-weight:700;color:var(--accent);background:rgba(74,222,155,.1);
+    border:1px solid rgba(74,222,155,.25);padding:5px 10px;border-radius:999px;white-space:nowrap}
+
+  .enforce{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);
+    border-radius:var(--radius);padding:18px;margin-bottom:18px}
+  .enforce h3{font-size:15px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .enforce p{font-size:13.5px;color:var(--muted);line-height:1.5;margin-bottom:12px}
+  .links{display:flex;gap:10px;flex-wrap:wrap}
+  .links a{flex:1;text-align:center;text-decoration:none;font-size:14px;font-weight:600;
+    padding:12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);color:var(--txt);min-width:130px}
+  .links a.pri{background:var(--accent2);border-color:var(--accent2);color:#fff}
+
+  .note{font-size:12px;color:#5a6678;text-align:center;line-height:1.6;margin-top:6px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><span class="dot"></span> Foco</div>
+  <div class="streak">🔥 <b id="streak">0</b> sessões hoje</div>
+</header>
+
+<div class="int_wrap">
+  <div class="label">Minha intenção agora</div>
+  <input id="intention" placeholder="No que vou focar?" maxlength="80" autocomplete="off">
+</div>
+
+<div class="timer">
+  <svg viewBox="0 0 260 260">
+    <circle cx="130" cy="130" r="118" fill="none" stroke="#1e2733" stroke-width="12"/>
+    <circle id="ring" cx="130" cy="130" r="118" fill="none" stroke="var(--accent)" stroke-width="12"
+            stroke-linecap="round" stroke-dasharray="741.4" stroke-dashoffset="0"/>
+  </svg>
+  <div class="mode" id="mode">FOCO</div>
+  <div class="time" id="time">25:00</div>
+  <div class="phase" id="phase">pronto para começar</div>
+</div>
+
+<div class="controls">
+  <button class="btn-main" id="toggle">Começar</button>
+  <button class="btn-ghost" id="reset">Zerar</button>
+</div>
+
+<div class="section-title">Bloqueando durante o foco</div>
+<div class="blocked">
+  <div class="app">
+    <div class="ico" style="background:linear-gradient(135deg,#f9ce34,#ee2a7b,#6228d7)">IG</div>
+    <div class="meta"><div class="name">Instagram</div><div class="sub">app + instagram.com</div></div>
+    <div class="status">Bloqueado</div>
+  </div>
+  <div class="app">
+    <div class="ico" style="background:#000">TT</div>
+    <div class="meta"><div class="name">TikTok</div><div class="sub">app + tiktok.com</div></div>
+    <div class="status">Bloqueado</div>
+  </div>
+  <div class="app">
+    <div class="ico" style="background:#ff0033">YT</div>
+    <div class="meta"><div class="name">YouTube</div><div class="sub">app + youtube.com</div></div>
+    <div class="status">Bloqueado</div>
+  </div>
+</div>
+
+<div class="enforce">
+  <h3>🛡️ Onde o bloqueio acontece de verdade</h3>
+  <p>Este painel organiza e motiva seu foco. O bloqueio real dos três apps é feito pelo
+     <b>NextDNS</b> (sites) e pelo <b>Tempo de Uso</b> do iPhone (apps). Toque para gerenciar:</p>
+  <div class="links">
+    <a class="pri" href="https://my.nextdns.io" target="_blank" rel="noopener">Abrir NextDNS</a>
+    <a href="https://support.apple.com/pt-br/105121" target="_blank" rel="noopener">Tempo de Uso</a>
+  </div>
+</div>
+
+<p class="note">Adicione à tela de início: toque em <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>.</p>
+
+<script>
+  // ---- estado persistente ----
+  const today = new Date().toISOString().slice(0,10);
+  const store = JSON.parse(localStorage.getItem('foco')||'{}');
+  if(store.day!==today){ store.day=today; store.sessions=0; }
+  document.getElementById('streak').textContent = store.sessions||0;
+  const save=()=>localStorage.setItem('foco',JSON.stringify(store));
+
+  const intentionEl=document.getElementById('intention');
+  intentionEl.value=store.intention||'';
+  intentionEl.addEventListener('input',()=>{store.intention=intentionEl.value;save();});
+
+  // ---- timer pomodoro ----
+  const FOCO=25*60, PAUSA=5*60, CIRC=741.4;
+  let mode='foco', remaining=FOCO, running=false, tick=null;
+  const timeEl=document.getElementById('time'), modeEl=document.getElementById('mode'),
+        phaseEl=document.getElementById('phase'), ring=document.getElementById('ring'),
+        toggleBtn=document.getElementById('toggle');
+
+  function fmt(s){const m=Math.floor(s/60),x=s%60;return `${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`}
+  function render(){
+    timeEl.textContent=fmt(remaining);
+    const total=mode==='foco'?FOCO:PAUSA;
+    ring.style.strokeDashoffset = CIRC*(1-remaining/total);
+    ring.style.stroke = mode==='foco' ? 'var(--accent)' : 'var(--accent2)';
+    modeEl.textContent = mode==='foco'?'FOCO':'PAUSA';
+  }
+  function finish(){
+    if(mode==='foco'){ store.sessions=(store.sessions||0)+1; save();
+      document.getElementById('streak').textContent=store.sessions;
+      mode='pausa'; remaining=PAUSA; phaseEl.textContent='hora da pausa ☕'; }
+    else { mode='foco'; remaining=FOCO; phaseEl.textContent='de volta ao foco'; }
+    if(navigator.vibrate) navigator.vibrate([120,60,120]);
+    render();
+  }
+  function start(){ running=true; toggleBtn.textContent='Pausar'; phaseEl.textContent='em andamento…';
+    tick=setInterval(()=>{ remaining--; if(remaining<0){finish();return;} render(); },1000); }
+  function pause(){ running=false; toggleBtn.textContent='Continuar'; phaseEl.textContent='pausado';
+    clearInterval(tick); }
+  toggleBtn.onclick=()=>running?pause():start();
+  document.getElementById('reset').onclick=()=>{ pause(); mode='foco'; remaining=FOCO;
+    toggleBtn.textContent='Começar'; phaseEl.textContent='pronto para começar'; render(); };
+  render();
+
+  // ---- service worker (offline) ----
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+</script>
+</body>
+</html>
